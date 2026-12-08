@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/layout/AuthLayout'
 import Button from '../components/ui/Button'
@@ -6,14 +6,23 @@ import { Input } from '../components/ui/FormFields'
 import Alert from '../components/ui/Alert'
 import { supabase } from '../lib/supabase'
 import { friendlyAuthError } from '../lib/errors'
+import { useAuth } from '../lib/AuthProvider'
 
 export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { user, profile, loading: authLoading, authError } = useAuth()
   const [form, setForm] = useState({ email: '', password: '' })
   const [formError, setFormError] = useState('')
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!authLoading && user && profile) {
+      const from = location.state?.from?.pathname
+      navigate(from || '/dashboard', { replace: true })
+    }
+  }, [authLoading, user, profile, location.state, navigate])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -41,9 +50,9 @@ export default function Login() {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to manage your business.">
-      {serverError && (
+{(serverError || authError) && (
         <div className="mb-4">
-          <Alert type="error" title="Sign-in failed">{serverError}</Alert>
+          <Alert type="error" title="Sign-in failed">{serverError || authError}</Alert>
         </div>
       )}
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
