@@ -1,0 +1,18 @@
+# Local development: runs Vite in Docker at http://localhost:5173
+# Usage: docker compose up --build
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    ports:
+      - "5173:5173"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./index.html:/app/index.html
+    restart: unless-stopped
